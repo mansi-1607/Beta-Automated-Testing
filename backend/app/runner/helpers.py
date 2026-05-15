@@ -115,8 +115,11 @@ def goto_left_nav_icon(page: Page, icon_class: str) -> None:
     icon.click(timeout=DEFAULT_TIMEOUT)
     page.wait_for_timeout(600)
 
+
 def click_quick_action(page: Page, label: str) -> None:
     page.get_by_role("button", name=re.compile(re.escape(label), re.I)).click(timeout=DEFAULT_TIMEOUT)
+
+
 
 
 def normalize_quick_action_label(label: str) -> str:
@@ -132,7 +135,7 @@ def wait_for_user_query_echo_loose(page: Page, query_text: str, timeout: int = 3
     q = normalize_quick_action_label(query_text)
     page.get_by_text(re.compile(rf"^{re.escape(q)}\.?$", re.I)).last.wait_for(timeout=timeout)
 
-
+#-------- View Output helpers --------
 def wait_for_thinking_to_finish(page: Page, timeout: int = 180_000) -> None:
     thinking = page.get_by_text(re.compile(r"\bThinking\.\.\.|\bThinking\b", re.I))
     if thinking.count() > 0:
@@ -153,7 +156,7 @@ def wait_for_agent_response_complete(page: Page, timeout: int = 180_000) -> None
         re.compile(r"i've prepared|here are|i found|filter to list|results|output|query for", re.I)
     ).last.wait_for(timeout=timeout)
 
-
+#-------- OS Management helpers --------
 def wait_for_prompt(page: Page, prompt_text: str, timeout: int = DEFAULT_TIMEOUT) -> None:
     """Wait for a specific prompt text to appear in the chat."""
     page.get_by_text(re.compile(rf"{re.escape(prompt_text)}", re.I)).wait_for(timeout=timeout)

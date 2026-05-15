@@ -1,3 +1,14 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+.env
+node_modules
+artifacts/
+
 node_modules
 .git
 __pycache__

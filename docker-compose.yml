@@ -1,84 +1,60 @@
-version: '3.8'
+# Docker Compose configuration for the Playwright Beta Automation project
 
 services:
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: backend
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      HEADLESS: "true"
+      MFA_BYPASS_CODE: "909"
+      ARTIFACTS_DIR: /artifacts
+    volumes:
+      - ./backend:/app
+      - ./artifacts:/artifacts
+    depends_on:
+      - redis
+    ports:
+      - "8000:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build:
+      context: ./backend
+    container_name: worker
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      HEADLESS: "true"
+      MFA_BYPASS_CODE: "909"
+      ARTIFACTS_DIR: /artifacts
+    volumes:
+      - ./backend:/app
+      - ./artifacts:/artifacts
+    depends_on:
+      - redis
+    command: celery -A app.worker.celery_app worker --loglevel=info
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   redis_data:
-
-# # To run the backend and worker:
-# #
-# # Terminal 1 - Redis (already running via docker-compose up -d):
-# #   docker-compose up -d
-# #
-# # Terminal 2 - FastAPI backend:
-# #   cd backend
-# #   set REDIS_URL=redis://localhost:6379/0
-# #   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-# #
-# # Terminal 3 - Celery worker:
-# #   cd backend
-# #   set REDIS_URL=redis://localhost:6379/0
-# #   celery -A app.worker.celery_app worker --loglevel=info
-# #
-# # Terminal 4 - Next.js frontend:
-# #   cd frontend
-# #   npm run dev
-# #
-# # Then visit: http://localhost:3000
-
-
-#services:
-#  redis:
-#    image: redis:7-alpine
- #   ports:
-  #    - "6379:6379"
-   # volumes:
-    #  - redis_data:/data
-
- # backend:
-   # build:
-    #  context: .
-     # dockerfile: Dockerfile
-    #ports:
-     # - "8000:8000"
-    #environment:
-     # REDIS_URL: redis://redis:6379/0
-      #HEADLESS: "true"   # 👈 IMPORTANT
-    #depends_on:
-     # - redis
-    #volumes:
-     # - ./backend:/app
-     # - ./artifacts:/app/artifacts
-   # command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-  #worker:
-   # image: mcr.microsoft.com/playwright/python:v1.49.0-jammy
-    #working_dir: /app
-    #environment:
-      #REDIS_URL: redis://redis:6379/0
-      #HEADLESS: "true"   # 👈 IMPORTANT
-   # depends_on:
-    #  - redis
-   # volumes:
-    #  - ./backend:/app
-     # - ./artifacts:/app/artifacts
-   # command: >
-    #  bash -lc "
-     #   pip install -r requirements.txt &&
-      #  playwright install chromium &&
-      #  celery -A app.worker.celery_app worker --loglevel=info
-   #   "
-
-#volumes:
- # redis_data:
+  # artifacts:

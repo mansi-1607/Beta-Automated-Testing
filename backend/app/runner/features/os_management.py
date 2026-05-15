@@ -83,6 +83,10 @@ def run_os_management(page: Page, out_dir: Path) -> None:
         return
 
     run_step(page, out_dir, label="osmgmt_14_quick_action_disk_space", fn=lambda: click_quick_action(page, "Check disk space"))
+#     run_step(
+#     page, out_dir, label="osmgmt_14_quick_action_disk_space",
+#     fn=lambda: click_quick_action(page, re.compile(r"disk\s*space", re.I))
+# )
     run_step(page, out_dir, label="osmgmt_15_wait_result_disk_space", fn=lambda: wait_half_min(page, "OS Mgmt result (disk space)"))
 
     run_step(page, out_dir, label="osmgmt_16_new_session", fn=lambda: page.get_by_role("button", name=re.compile(r"new session", re.I)).click(timeout=DEFAULT_TIMEOUT))

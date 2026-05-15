@@ -30,8 +30,15 @@ def run_aiops(page: Page, out_dir: Path) -> None:
     )
 
     run_step(page, out_dir, label="aiops_04_select_region", fn=lambda: click_chip(page, "ap-south-1 (Mumbai)"))
+
     run_step(page, out_dir, label="aiops_05_select_vcpu", fn=lambda: click_chip(page, "2 vCPU"))
-    run_step(page, out_dir, label="aiops_06_select_instance_type", fn=lambda: click_chip(page, "m5.large | 8.0 GiB | $0.101/hr"))
+    run_step(page, out_dir, label="aiops_06_select_instance_type", fn=lambda: click_chip(page, "m5.large | 8.0 GiB | $0.101/hr")) 
+#     run_step(
+#     page,
+#     out_dir,
+#     label="aiops_06_select_instance_type",
+#     fn=lambda: page.get_by_role("button", name=re.compile(r"m5\.large", re.I)).click(timeout=30_000)
+# )
     run_step(page, out_dir, label="aiops_07_select_os", fn=lambda: click_chip(page, "Ubuntu"))
 
     run_step(page, out_dir, label="aiops_08_wait_ami_prompt", fn=lambda: wait_for_prompt(page, r"please provide the ami id"))
