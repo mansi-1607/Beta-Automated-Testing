@@ -20,7 +20,7 @@ services:
       ARTIFACTS_DIR: /artifacts
     volumes:
       - ./backend:/app
-      - ./artifacts:/artifacts
+      - artifacts:/artifacts
     depends_on:
       - redis
     ports:
@@ -38,7 +38,7 @@ services:
       ARTIFACTS_DIR: /artifacts
     volumes:
       - ./backend:/app
-      - ./artifacts:/artifacts
+      - artifacts:/artifacts
     depends_on:
       - redis
     command: celery -A app.worker.celery_app worker --loglevel=info
@@ -57,4 +57,4 @@ services:
 
 volumes:
   redis_data:
-  # artifacts:
+  artifacts:
